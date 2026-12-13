@@ -104,7 +104,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _updateScore(MatchItem match, int newScoreA, int newScoreB, String newStatus) {
+  void _updateScore(MatchItem match, int newScoreA, int newScoreB, String newStatus) async {
+    final oldScoreA = match.scoreA;
+    final oldScoreB = match.scoreB;
+    final oldStatus = match.status;
+
     setState(() {
       match.scoreA = newScoreA;
       match.scoreB = newScoreB;
@@ -121,6 +125,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
       match.status = newStatus;
     });
+
+    final url = Uri.https(firebaseDomain, 'matches/${match.id}.json');
+    try {
+      await http.patch(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({
+          'scoreA': newScoreA,
+          'scoreB': newScoreB,
+          'status': newStatus,
+        }),
+      );
+    } catch (_) {
+      setState(() {
+        match.scoreA = oldScoreA;
+        match.scoreB = oldScoreB;
+        match.status = oldStatus;
+      });
+    }
   }
 
   @override

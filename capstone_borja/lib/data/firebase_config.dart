@@ -1,1 +1,1 @@
-const String firebaseDomain = 'YOUR_FIREBASE_URL_HERE';
+const String firebaseDomain = 'capstone-borja-default-rtdb.firebaseio.com';

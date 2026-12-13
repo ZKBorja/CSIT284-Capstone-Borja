@@ -24,8 +24,8 @@ class _AddMatchScreenState extends State<AddMatchScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedTeamA = widget.teams[0];
-    _selectedTeamB = widget.teams[1];
+    _selectedTeamA = widget.teams.isNotEmpty ? widget.teams[0] : Team(id: '1', name: 'Team 1');
+    _selectedTeamB = widget.teams.length > 1 ? widget.teams[1] : widget.teams[0];
   }
 
   @override
@@ -39,7 +39,10 @@ class _AddMatchScreenState extends State<AddMatchScreen> {
 
     if (_selectedTeamA.id == _selectedTeamB.id) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select two different teams.')),
+        const SnackBar(
+          content: Text('Please select two different teams.'),
+          backgroundColor: Colors.redAccent,
+        ),
       );
       return;
     }
@@ -49,7 +52,7 @@ class _AddMatchScreenState extends State<AddMatchScreen> {
     });
 
     final url = Uri.https(firebaseDomain, 'matches.json');
-    String newId = DateTime.now().toString();
+    String newId = DateTime.now().millisecondsSinceEpoch.toString();
 
     try {
       final response = await http.post(
@@ -94,17 +97,19 @@ class _AddMatchScreenState extends State<AddMatchScreen> {
       appBar: AppBar(
         title: const Text('Schedule New Match'),
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               DropdownButtonFormField<Team>(
                 value: _selectedTeamA,
                 decoration: const InputDecoration(
                   labelText: 'Select Team A',
                   border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.shield_outlined),
                 ),
                 items: widget.teams
                     .map((t) => DropdownMenuItem(value: t, child: Text(t.name)))
@@ -129,6 +134,7 @@ class _AddMatchScreenState extends State<AddMatchScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Schedule (e.g. Day 3 - 2:00 PM)',
                   border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.calendar_today_outlined),
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
@@ -137,19 +143,21 @@ class _AddMatchScreenState extends State<AddMatchScreen> {
                   return null;
                 },
               ),
-              const Spacer(),
+              const SizedBox(height: 32),
               SizedBox(
-                width: double.infinity,
                 height: 50,
-                child: ElevatedButton(
+                child: ElevatedButton.icon(
                   onPressed: _isSubmitting ? null : _saveMatch,
-                  child: _isSubmitting
+                  icon: _isSubmitting
+                      ? const SizedBox.shrink()
+                      : const Icon(Icons.add),
+                  label: _isSubmitting
                       ? const SizedBox(
                           width: 24,
                           height: 24,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Add Match'),
+                      : const Text('Add Match', style: TextStyle(fontSize: 16)),
                 ),
               ),
             ],
